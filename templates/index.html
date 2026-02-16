@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>MedCare Assistant</title>
+
+    <style>
+        /* Page background */
+        body {
+            margin: 0;
+            padding: 0;
+            background: #eef4fb;
+            background-image: radial-gradient(#cfe4ff 1px, transparent 1px);
+            background-size: 18px 18px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Chat UI box */
+        #chat-box {
+            width: 480px;
+            height: 600px;
+            background: linear-gradient(135deg, #9ccbf7, #ffffff);
+            border-radius: 22px;
+            box-shadow: 0 8px 25px rgba(0, 40, 90, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        #header {
+            background: #0b6efd;
+            padding: 18px;
+            text-align: center;
+            color: white;
+            font-size: 23px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Message area */
+        #messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f7faff;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Chat bubbles */
+        .bubble {
+    padding: 12px 16px;
+    border-radius: 18px;
+    max-width: 75%;
+    font-size: 15px;
+    line-height: 1.4;
+    white-space: pre-wrap;   /* <-- SUPER IMPORTANT FIX */
+    animation: fadeIn 0.18s ease-out;
+}
+
+
+        /* Right-side bubble (user) */
+        .user {
+            align-self: flex-end;
+            background: #dceafe;
+            color: #003b88;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Left-side bubble (bot) */
+        .bot {
+            align-self: flex-start;
+            background: #e6f7ef;
+            color: #0b5137;
+            border-bottom-left-radius: 4px;
+        }
+
+        /* Bubble animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Input bar */
+        #input-area {
+            padding: 12px;
+            background: white;
+            display: flex;
+            border-top: 1px solid #d9e6f2;
+        }
+
+        /* Text input */
+        #userInput {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #adcaf0;
+            font-size: 15px;
+        }
+
+        #userInput:focus {
+            border-color: #0b6efd;
+            outline: none;
+            box-shadow: 0 0 6px rgba(11,110,253,0.25);
+        }
+
+        /* Send button */
+        #sendBtn {
+            margin-left: 10px;
+            padding: 0 20px;
+            border-radius: 12px;
+            background: #0b6efd;
+            color: white;
+            border: none;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        #sendBtn:hover {
+            background: #084dbd;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="chat-box">
+    <div id="header">MedCare Assistant</div>
+
+    <div id="messages"></div>
+
+    <div id="input-area">
+        <input id="userInput" type="text" placeholder="Type your message..." autocomplete="off">
+        <button id="sendBtn">Send</button>
+    </div>
+</div>
+
+
+<script>
+// Add bubble to chat
+function addMessage(text, type) {
+    let messageBox = document.getElementById("messages");
+    let bubble = `<div class="bubble ${type}">${text}</div>`;
+    messageBox.innerHTML += bubble;
+    messageBox.scrollTop = messageBox.scrollHeight;
+}
+
+// Handle sending message
+async function sendMsg() {
+    let msg = document.getElementById("userInput").value.trim();
+    if (!msg) return;
+
+    addMessage(msg, "user"); // no need to write "You:"
+
+    document.getElementById("userInput").value = "";
+
+    try {
+        let res = await fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: msg })
+        });
+
+        let data = await res.json();
+        addMessage(data.reply, "bot");
+
+    } catch (error) {
+        addMessage("Server error. Please try again.", "bot");
+    }
+}
+
+// Button click
+document.getElementById("sendBtn").addEventListener("click", sendMsg);
+
+// Enter key
+document.getElementById("userInput").addEventListener("keypress", function (e) {
+    if (e.key === "Enter") sendMsg();
+});
+</script>
+
+</body>
+</html>
